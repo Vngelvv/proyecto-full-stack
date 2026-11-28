@@ -924,3 +924,186 @@ form button {
     width: 100%;
   }
 }
+/* =========================================================
+   MEJORAS VISUALES
+   ========================================================= */
+
+/* ----- Menú: todos los botones del mismo alto y en UNA línea ----- */
+#menu-principal ul {
+  align-items: stretch;
+}
+
+#menu-principal a,
+#menu-principal button {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;            /* "Iniciar sesión" ya no se parte en 2 líneas */
+}
+
+#menu-principal button {           /* botón "Cerrar sesión" igual a los demás */
+  width: 100%;
+  padding: 12px 15px;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--color-turquesa);
+  color: var(--color-blanco);
+  font-weight: bold;
+  font-size: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+#menu-principal button:hover {
+  background-color: var(--color-azul-gris);
+}
+
+/* ----- Inicio: recuadro de bienvenida ----- */
+.bienvenida {
+  background-color: var(--color-blanco);
+  border: 1px solid var(--color-lavanda);
+  border-left: 8px solid var(--color-turquesa);
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ----- Contacto: formulario a la izquierda, información a la derecha ----- */
+.contacto-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 30px;
+  align-items: start;
+}
+.contacto-grid form {
+  margin-top: 0;      /* quita el margen de 20px que traen todos los formularios */
+}
+
+.contacto-grid form input,
+.contacto-grid form textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+form textarea {
+  display: block;
+  resize: none;                    /* el cuadro de mensaje ya no se puede estirar */
+  height: 120px;
+}
+
+.botones-formulario {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;                /* separa los botones del formulario */
+}
+
+.botones-formulario .boton {
+  margin: 0;
+}
+
+.informacion-contacto {
+  background-color: var(--color-blanco);
+  border: 1px solid var(--color-lavanda);
+  border-top: 6px solid var(--color-turquesa);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.informacion-contacto h3 {
+  color: var(--color-azul-gris);
+  margin-top: 0;
+}
+
+/* ----- Carrito: productos a la izquierda, resumen a la derecha ----- */
+.carrito-contenedor {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 25px;
+  align-items: start;
+}
+
+.carrito-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background-color: var(--color-blanco);
+  border: 1px solid var(--color-lavanda);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.carrito-item img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.carrito-item-info {
+  flex: 1;
+}
+
+.carrito-item-info h4 {
+  margin: 0 0 5px;
+  color: var(--color-azul-gris);
+  font-size: 18px;
+}
+
+.carrito-item-info p {
+  margin: 0;
+}
+
+.carrito-item-subtotal {
+  font-weight: bold;
+  font-size: 18px;
+  color: var(--color-azul-gris);
+}
+
+.carrito-resumen {
+  background-color: var(--color-blanco);
+  border: 1px solid var(--color-lavanda);
+  border-top: 6px solid var(--color-turquesa);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.carrito-resumen h3 {
+  color: var(--color-azul-gris);
+  margin-top: 0;
+}
+
+.carrito-total {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--color-azul-gris);
+}
+
+/* En pantallas chicas (celular) todo queda en una columna */
+@media (max-width: 768px) {
+  .contacto-grid,
+  .carrito-contenedor {
+    grid-template-columns: 1fr;
+  }
+}
+/* ----- Link "← Volver al panel" ----- */
+.volver {
+  display: inline-block;
+  padding: 6px 14px;
+  margin-bottom: 15px;
+  border: 2px solid var(--color-turquesa);
+  border-radius: 20px;
+  color: var(--color-turquesa);
+  font-weight: bold;
+  text-decoration: none;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.volver:hover {
+  background-color: var(--color-turquesa);
+  color: var(--color-blanco);
+}

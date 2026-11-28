@@ -9,7 +9,8 @@ export default function Header() {
   const navigate = useNavigate();
 
   const claseActiva = ({ isActive }) => (isActive ? "active" : "");
-  const cantidadCarrito = carrito ? carrito.length : 0;
+    // Suma las unidades de todos los productos (ej: 3 taladros + 2 martillos = 5)
+  const cantidadCarrito = carrito ? carrito.reduce((acc, item) => acc + item.cantidad, 0) : 0;
 
   // Función para ir a Contacto sin recargar la página
   const irAContacto = () => {
@@ -73,7 +74,7 @@ export default function Header() {
             
             <li>
               <NavLink to="/carrito" className={claseActiva}>
-               Carrito {cantidadCarrito}
+                Carrito ({cantidadCarrito})
               </NavLink>
             </li>
 

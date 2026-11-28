@@ -5,7 +5,7 @@ import { categorias } from "../data/categorias";
 import { Link } from "react-router-dom";
 
 export default function Productos() {
-  const { productos } = useProductos();
+  const { productos, cargando, error } = useProductos();
   const location = useLocation();
 
   // Efecto para hacer scroll a la sección cuando hay un hash en la URL
@@ -29,6 +29,10 @@ export default function Productos() {
     <section className="catalogo">
       <h2>Catálogo de productos</h2>
       <p>Encuentra herramientas y materiales para tus proyectos.</p>
+
+      {/* CAMBIO: los productos vienen del backend */}
+      {cargando && <p>Cargando productos...</p>}
+      {error && <p style={{ color: "red" }}>{error}</p>}
 
       {categorias.map((categoria) => {
         const productosDeCategoria = productos.filter(

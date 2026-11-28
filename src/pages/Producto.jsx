@@ -5,14 +5,23 @@ import { useCarrito } from "../context/CarritoContext";
 
 export default function Producto() {
   const { id } = useParams();
-  const { productos } = useProductos();
+  const { productos, cargando } = useProductos();
   const { agregarAlCarrito } = useCarrito();
   
-  const producto = productos.find((p) => p.id === id);
+  // CAMBIO: el backend usa ids numericos (1, 2, 3) y useParams entrega texto ("1").
+  // Comparamos como texto para que funcione con ambos.
+  const producto = productos.find((p) => String(p.id) === String(id));
   const [cantidad, setCantidad] = useState(1);
-  const [total, setTotal] = useState(0);
   const [mensaje, setMensaje] = useState("");
   const [tipoMensaje, setTipoMensaje] = useState("");
+
+  if (cargando) {
+    return (
+      <section className="seccion">
+        <p>Cargando producto...</p>
+      </section>
+    );
+  }
 
   if (!producto) {
     return (
@@ -36,24 +45,7 @@ export default function Producto() {
     }, 3000);
   };
 
-  const calcularTotal = () => {
-    const cantidadNum = Number(cantidad);
-    
-    if (isNaN(cantidadNum) || cantidadNum < 1) {
-      mostrarMensaje("La cantidad debe ser mayor a 0", "error");
-      setTotal(0);
-      return;
-    }
-    
-    if (cantidadNum > producto.stock) {
-      mostrarMensaje(`Stock insuficiente. Disponible: ${producto.stock} unidades`, "error");
-      setTotal(0);
-      return;
-    }
-    
-    const totalCalculado = cantidadNum * producto.precio;
-    setTotal(totalCalculado);
-  };
+  
 
   const handleAgregarAlCarrito = () => {
     const cantidadNum = Number(cantidad);
@@ -87,12 +79,17 @@ export default function Producto() {
         <p className="precio-producto">{formatarPrecio(producto.precio)}</p>
         <p>{producto.descripcion}</p>
 
-        <h3>Características</h3>
-        <ul>
-          {producto.caracteristicas.map((caracteristica, index) => (
-            <li key={index}>{caracteristica}</li>
-          ))}
-        </ul>
+        {/* CAMBIO: "caracteristicas" no existe en el backend; solo se muestra si viene */}
+        {producto.caracteristicas?.length > 0 && (
+          <>
+            <h3>Características</h3>
+            <ul>
+              {producto.caracteristicas.map((caracteristica, index) => (
+                <li key={index}>{caracteristica}</li>
+              ))}
+            </ul>
+          </>
+        )}
 
         <p>Stock disponible: <span>{producto.stock} unidades</span></p>
 
@@ -117,32 +114,27 @@ export default function Producto() {
           <input
             type="number"
             value={cantidad}
-            onChange={(e) => {
-              setCantidad(e.target.value);
-              setTotal(0);
-            }}
+            onChange={(e) =>
+              setCantidad(e.target.value)
+            }
             min="1"
             max={producto.stock}
           />
         </div>
 
-        <button className="boton" onClick={calcularTotal} style={{ marginRight: "10px" }}>
-          Calculadora Total
-        </button>
+                {/* El total se calcula solo al cambiar la cantidad */}
+        <p id="totalProducto" style={{ fontSize: "20px", fontWeight: "bold", marginTop: "10px" }}>
+          Total: {formatarPrecio((Number(cantidad) || 0) * producto.precio)}
+        </p>
 
-        {total > 0 && (
-          <p id="totalProducto" style={{ fontSize: "20px", fontWeight: "bold", marginTop: "15px" }}>
-            Total: {formatarPrecio(total)}
-          </p>
-        )}
-
-        <button 
-          className="boton" 
-          onClick={handleAgregarAlCarrito}
-          style={{ marginTop: "15px" }}
-        >
-          Agregar al Carrito
-        </button>
+        <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
+          <button className="boton" onClick={handleAgregarAlCarrito} style={{ flex: 1 }}>
+            Agregar al carrito
+          </button>
+          <Link to="/carrito" className="boton" style={{ flex: 1, textAlign: "center" }}>
+            Ver carrito
+          </Link>
+        </div>
 
         <Link 
           to="/productos" 

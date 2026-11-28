@@ -1,24 +1,35 @@
-import { createContext, useContext, useState } from "react";
-import { productos as productosIniciales } from "../data/productos";
+import { createContext, useContext, useEffect, useState } from "react";
+import ProductoService from "../services/ProductoService";
+import { mensajeError } from "../services/api";
 
 const ProductosContext = createContext();
 
+// CAMBIO: el catalogo ya no sale de src/data/productos.js, se carga desde el backend
 export function ProductosProvider({ children }) {
-  const [productos, setProductos] = useState(productosIniciales);
+  const [productos, setProductos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
 
-  // Función para crear producto temporalmente (CRUD en memoria)
-  const crearProducto = (nuevoProducto) => {
-    const productoFinal = {
-      ...nuevoProducto,
-      // Asigna imagen genérica por defecto (requisito de la pauta)
-      imagen: "img/default.jpg", 
-      id: nuevoProducto.id || `prod-${Date.now()}`
-    };
-    setProductos([...productos, productoFinal]);
+  // Se llama al iniciar y despues de crear/editar/eliminar en el panel admin
+  const cargarProductos = () => {
+    return ProductoService.getAll()
+      .then((response) => {
+        setProductos(response.data);
+        setError("");
+      })
+      .catch((err) => {
+        console.error("Error cargando productos:", err);
+        setError(mensajeError(err));
+      })
+      .finally(() => setCargando(false));
   };
 
+  useEffect(() => {
+    cargarProductos();
+  }, []);
+
   return (
-    <ProductosContext.Provider value={{ productos, crearProducto }}>
+    <ProductosContext.Provider value={{ productos, cargando, error, cargarProductos }}>
       {children}
     </ProductosContext.Provider>
   );

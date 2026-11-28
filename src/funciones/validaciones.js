@@ -57,6 +57,8 @@ export const validarRegistro = (datos) => {
 
   if (!datos.fechaNacimiento) {
     errores.fechaNacimiento = "Debe ingresar su fecha de nacimiento";
+  } else if (new Date(datos.fechaNacimiento) >= new Date(new Date().toDateString())) {
+    errores.fechaNacimiento = "La fecha de nacimiento no puede ser posterior a hoy";
   }
 
   // --- Campos de contexto (Requisito Crítico de la pauta) ---

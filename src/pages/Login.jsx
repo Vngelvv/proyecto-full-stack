@@ -13,7 +13,7 @@ export default function Login() {
     setDatos({ ...datos, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const erroresValidacion = validarLogin(datos.correo, datos.contrasena);
     
@@ -22,11 +22,13 @@ export default function Login() {
       return;
     }
 
-    const exito = iniciarSesion(datos.correo, datos.contrasena);
-    if (exito) {
-      navigate("/"); // Redirige al inicio tras login exitoso
+    // CAMBIO: ahora consulta al backend (POST /api/auth/login), por eso usamos await
+    const resultado = await iniciarSesion(datos.correo, datos.contrasena);
+
+    if (resultado.ok) {
+      navigate("/");
     } else {
-      setErrores({ general: "Credenciales incorrectas" });
+      setErrores({ general: resultado.mensaje });
     }
   };
 

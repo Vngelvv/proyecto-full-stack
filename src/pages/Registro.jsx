@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { validarRegistro } from "../funciones/validaciones";
+import ClienteService from "../services/ClienteService";
 
 export default function Registro() {
   const [datos, setDatos] = useState({
@@ -15,7 +16,7 @@ export default function Registro() {
     setDatos({ ...datos, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const erroresValidacion = validarRegistro(datos);
     
@@ -24,14 +25,38 @@ export default function Registro() {
       return;
     }
 
-   // Registro exitoso - redirigir al login
-    navigate("/login");
+    // CAMBIO: se guarda el cliente en el backend (POST /api/clientes).
+    // Solo se envian los campos que existen en la entidad Cliente (sin contraseñas).
+    const cliente = {
+      nombre: datos.nombre,
+      apellido: datos.apellido,
+      correo: datos.correo,
+      telefono: datos.telefono,
+      direccion: datos.direccion,
+      tipoCliente: datos.tipoCliente,
+      fechaNacimiento: datos.fechaNacimiento,
+      password: datos.contrasena,   // NUEVO: el backend la guarda encriptada (BCrypt)
+    };
+
+    try {
+      await ClienteService.create(cliente);
+      alert("Registro exitoso");
+      navigate("/login");
+    } catch (error) {
+      setErrores({
+        general: error.response
+          ? "No se pudo registrar. Puede que el correo ya esté registrado."
+          : "No se pudo conectar con el servidor.",
+      });
+    }
   };
 
   return (
     <section className="registro">
       <h2>Crear cuenta</h2>
       <p>Completa tus datos para registrarte.</p>
+
+      {errores.general && <p style={{ color: "red", textAlign: "center" }}>{errores.general}</p>}
 
       <form className="formulario-registro" onSubmit={handleSubmit}>
         <div>
@@ -61,7 +86,7 @@ export default function Registro() {
         </div>
         <div>
           <label>Fecha de nacimiento</label>
-          <input type="date" name="fechaNacimiento" value={datos.fechaNacimiento} onChange={handleChange} />
+          <input type="date" name="fechaNacimiento" value={datos.fechaNacimiento} onChange={handleChange} max={new Date().toISOString().slice(0, 10)}/>
           {errores.fechaNacimiento && <span style={{ color: "red", fontSize: "12px" }}>{errores.fechaNacimiento}</span>}
         </div>
         
